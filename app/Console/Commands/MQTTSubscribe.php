@@ -23,52 +23,52 @@ class MQTTSubscribe extends Command
             $this->info("TOPIC: $topic");
             $this->info("MESSAGE: $message");
 
-            Sensor::create([
-                'nama_sensor' => 'Suhu',
-                'data' => $message,
-                'status' => 1,
-            ]);
+            try {
+                Sensor::create([
+                    'nama_sensor' => 'Suhu',
+                    'data' => $message,
+                    'status' => 1,
+                ]);
+                $this->info("✓ Sensor Suhu saved successfully");
+            } catch (\Exception $e) {
+                $this->error("✗ Error saving Sensor Suhu: " . $e->getMessage());
+            }
         }, 0);
 
         $mqtt->subscribe('iot/sensor/kelembapan', function ($topic, $message) {
             $this->info("TOPIC: $topic");
             $this->info("MESSAGE: $message");
 
-            Sensor::create([
-                'nama_sensor' => 'Kelembapan',
-                'data' => $message,
-                'status' => 1,
-            ]);
+            try {
+                Sensor::create([
+                    'nama_sensor' => 'Kelembapan',
+                    'data' => $message,
+                    'status' => 1,
+                ]);
+                $this->info("✓ Sensor Kelembapan saved successfully");
+            } catch (\Exception $e) {
+                $this->error("✗ Error saving Sensor Kelembapan: " . $e->getMessage());
+            }
         }, 0);
 
         $mqtt->subscribe('iot/device/status', function ($topic, $message) {
             $this->info("TOPIC: $topic");
             $this->info("MESSAGE: $message");
 
-            $data = json_decode($message, true);
+            try {
+                $data = json_decode($message, true);
 
-            $device = Device::where('serial_number', $data['device_id'])->first();
-
-            if (!$device) {
-                $device = new Device();
-                $device->serial_number = $data['device_id'];
+                Device::updateOrCreate(
+                    ['serial_number' => $data['device_id']],
+                    [
+                        'status' => $data['status'],
+                        'topic' => $topic,
+                    ]
+                );
+                $this->info("✓ Device status updated successfully");
+            } catch (\Exception $e) {
+                $this->error("✗ Error updating device status: " . $e->getMessage());
             }
-
-            $device->status = $data['status'];
-            $device->topic = $topic;
-            $device->updated_at = now();
-            $device->save();
-
-            Device::updateOrCreate(
-                [
-                    'serial_number' => $data['device_id']
-                ],
-                [
-                    'status' => $data['status'],
-                    'topic' => $topic,
-                    'updated_at' => now(),
-                ]
-            );
         }, 0);
 
         $mqtt->loop(true);

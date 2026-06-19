@@ -7,6 +7,6 @@ use Illuminate\Http\Request;
 class TitleContoller extends Controller
 {
     public function index() {
-        return 'Halaman iqbal';
+        return 'Halaman Saya';
     }
 }

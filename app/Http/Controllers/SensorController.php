@@ -9,7 +9,7 @@ class SensorController extends Controller
 {
     public function index()
     {
-        $sensors = Sensor::all();
+        $sensors = Sensor::latest()->get();
         return view('sensor.index', compact('sensors'));
     }
 
@@ -20,42 +20,44 @@ class SensorController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'nama_sensor' => 'required|string',
-            'data'        => 'required|integer|min:0',
+        $validated = $request->validate([
+            'nama_sensor' => 'required|string|max:255',
+            'type' => 'required|string|max:255',
+            'data' => 'required|string|max:255',
+            'value' => 'required|string|max:255',
         ]);
 
-        Sensor::create($request->all());
+        Sensor::create($validated);
 
         return redirect()->route('sensor.index')
-                         ->with('success', 'Data sensor berhasil ditambahkan');
+            ->with('success', 'Sensor berhasil ditambahkan!');
     }
 
-    public function edit($id)
+    public function edit(Sensor $sensor)
     {
-        $sensor = Sensor::findOrFail($id);
         return view('sensor.edit', compact('sensor'));
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, Sensor $sensor)
     {
-        $request->validate([
-            'nama_sensor' => 'required|string',
-            'data'        => 'required|integer|min:0',
+        $validated = $request->validate([
+            'nama_sensor' => 'required|string|max:255',
+            'type' => 'required|string|max:255',
+            'data' => 'required|string|max:255',
+            'value' => 'required|string|max:255',
         ]);
 
-        $sensor = Sensor::findOrFail($id);
-        $sensor->update($request->all());
+        $sensor->update($validated);
 
         return redirect()->route('sensor.index')
-                         ->with('success', 'Data berhasil diupdate');
+            ->with('success', 'Sensor berhasil diupdate!');
     }
 
-    public function destroy($id)
+    public function destroy(Sensor $sensor)
     {
-        Sensor::destroy($id);
+        $sensor->delete();
 
         return redirect()->route('sensor.index')
-                         ->with('success', 'Data sensor berhasil dihapus');
+            ->with('success', 'Sensor berhasil dihapus!');
     }
 }

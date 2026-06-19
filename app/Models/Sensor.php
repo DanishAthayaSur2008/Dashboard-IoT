@@ -10,9 +10,9 @@ class Sensor extends Model
     use HasFactory;
 
     protected $table = 'sensors';
+
     protected $fillable = [
         'nama_sensor',
-        'tipe_sensor',
         'data',
         'status'
     ];
