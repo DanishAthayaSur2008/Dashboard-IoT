@@ -7,22 +7,20 @@ use App\Models\Device;
 
 class DeviceController extends Controller
 {
+    // Menggunakan pagination jika data banyak, atau ganti ke Device::all() sesuai kebutuhan Anda
     public function index()
     {
-        $devices = Device::all();
+        $devices = Device::latest()->paginate(10);
         return view('device.index', compact('devices'));
     }
 
-    public function create()
-    {
-        return view('device.create');
-    }
+    // Method create() dihapus karena sudah diganti Modal
 
     public function store(Request $request)
     {
         $request->validate([
-            'serial_number' => 'required',
-            'topic' => 'required'
+            'serial_number' => 'required|string|max:255',
+            'topic' => 'required|string|max:255'
         ]);
 
         Device::create($request->all());
@@ -31,16 +29,16 @@ class DeviceController extends Controller
                          ->with('success', 'Data berhasil ditambahkan');
     }
 
-    public function edit($id)
-    {
-        $device = Device::findOrFail($id);
-        return view('device.edit', compact('device'));
-    }
+    // Method edit() dihapus karena sudah diganti Modal
 
     public function update(Request $request, $id)
     {
-        $device = Device::findOrFail($id);
+        $request->validate([
+            'serial_number' => 'required|string|max:255',
+            'topic' => 'required|string|max:255'
+        ]);
 
+        $device = Device::findOrFail($id);
         $device->update($request->all());
 
         return redirect()->route('device.index')

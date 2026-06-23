@@ -68,7 +68,7 @@ class DashboardController extends Controller
     public function realtimeData()
     {
         // Timeout untuk menentukan "last seen" device (status offline kalau tidak ada topic lagi dalam window ini)
-        $timeout = now()->subSeconds(15);
+        $timeout = now()->subSeconds(5);
 
         $temperature = Sensor::where('nama_sensor', 'Suhu')->latest()->first();
         $humidity = Sensor::where('nama_sensor', 'Kelembapan')->latest()->first();
